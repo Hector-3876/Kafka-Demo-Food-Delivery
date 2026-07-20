@@ -1,0 +1,25 @@
+version: "3.8"
+
+services:
+  kafka:
+    #la imagen con la versión que queremos porque tiene KRAFT
+    image: confluentinc/cp-kafka:7.8.3
+    container_name: kafka
+    ports: -"9092:9092"
+
+    environment:
+      #Activamso Kraft, esto quita la necesidad de tener que usar ZOOKEEPER
+      KAFKA_KRAFT_MODE: "true"
+
+      #Kafta usualmente tiene mútliples brokers (oficina de correos) almacenan y manejan la data
+      #entonces Kafka Cluster en un ambiente de producción tiene varios brokers para fault tolerant y así
+      #el cluster de Kafka es el que lleva el ID
+      #Uno de los brokers deberá ser controller, responsible for managing cluster states, reassign partition when a broker fails. Only 1 broker can be controller, if that breaks another one must take its place.
+
+      CLUSTER_ID: "1L6g7nGhU-eAKfl--X25wo"
+
+      # por simplicidad solamente usaremos un broker, por ende este tendrá que ser el controller
+      KAFKA_NODE_ID: 1
+
+      #como solo hay 1 broker, este tendrá que ser broker y controller
+      KAFKA_PROCESS_ROLES: broker,controller
