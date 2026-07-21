@@ -5,7 +5,8 @@ services:
     #la imagen con la versión que queremos porque tiene KRAFT
     image: confluentinc/cp-kafka:7.8.3
     container_name: kafka
-    ports: -"9092:9092"
+    ports:
+      - "9092:9092"
 
     environment:
       #Activamso Kraft, esto quita la necesidad de tener que usar ZOOKEEPER
@@ -23,3 +24,40 @@ services:
 
       #como solo hay 1 broker, este tendrá que ser broker y controller
       KAFKA_PROCESS_ROLES: broker,controller
+
+      #DEFINE qué broker son controllers. pueden votar en importantes decisiones.
+      #nosotros solo tenemos 1 controller, node 1, esta corriendo en 9093
+      #si tuvieramos más de 1 controller sería: 1@kafka:9093,2@kafka:9093
+      #siempre tienes 1 solo controller active(líder que maneja el cluster), pero puedes definir varios como backup y si falla el líder ellos se convierten en líder
+
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+
+      #SI LO PONEMOS A 1 = solo hay 1 copia del metadata (qué mensajes fueron ya leidos por consumers)
+      #1 = no backup, just copy. En Prod >1 para que sea replicado y almacenado en varios. En default(3)
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+
+      #LE DICE A KAFKA QUE ABRA dos puertas. Una en 9092, accesible por producers/consumers
+      #ponemos 9093 ahora también para el controller que pueda ser accedido
+      # 1 door for clients, 1 door for controller
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+
+      #kafka le dice a sus clientes/brokers que se conecten
+      #oigan si me quieren hablar voy a estar en esta dirección
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+
+      # AHORA le dice explicitamente oye y tú entras por esta otra puerta
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+
+      #Le dice a kafka dónde almacenar todo sus data files, meta data, logs.
+      #va a estar en mi contenedor de docker
+      KAFKA_LOG_DIR: /tmp/kraft-combined-logs
+
+    #este es donde por default se guarda los datos de kafka en un contenedor docker
+    volumes:
+      - kafka_kraft:/var/lib/kafka_data
+
+  #### Ahora, qué pasa en docker con la memoria. Si yo uso kafka y luego compose down, todo se borra
+  ####cada vez que hagas compose down y up se reinicia la memoria.
+  ####si yo quiero que se guarde en mi compu local ocupo hacer volumes
+volumes:
+  kafka_kraft:
