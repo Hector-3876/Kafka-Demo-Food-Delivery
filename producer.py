@@ -1,4 +1,7 @@
-#en nuestro venv instalamos pip install confluent-kafka
+#para acceder a la terminal CLI de kafka
+#docker exec -it {nombre_contenedor} {commando kafka}
+
+#puedes buscar en google kafka CLI
 
 from confluent_kafka import Producer
 import uuid
@@ -20,6 +23,9 @@ def delivery_report(err, msg):
     else:
         #el mensaje esta en bytes entonces debes extraer
         print(f"Delivered {msg.value().decode('utf-8')}")
+        
+        #para saber todo sobre el mensaje, en la línea de arriba solo accediamos al .value
+        print(dir(msg))
 
 
 
@@ -28,9 +34,9 @@ def delivery_report(err, msg):
 #uuid es para generar numeros random 128 bit. (ids únicos)
 order = {
     "order_id": str(uuid.uuid4()),
-    "user": "Héctor",
-    "item": "mushroom pizza",
-    "quantity": 2
+    "user": "Roberto",
+    "item": "Tequila",
+    "quantity": 4
 }
 
 #ahora debemos convertir este json en un formato compatible con kafka(bytes)
